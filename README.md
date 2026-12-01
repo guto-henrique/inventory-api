@@ -6,7 +6,7 @@ API REST para gerenciamento de categorias, produtos e movimentações de estoque
 
 ## Tecnologias
 
-Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, Pytest e Docker.
+Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, Pytest, React, Vite e Docker.
 
 ## Executar
 
@@ -16,13 +16,14 @@ Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, Pytest e Docker.
 git clone https://github.com/guto-henrique/inventory-api.git
 cd inventory-api
 
-cp env.example .env
+cp .env.example .env
 
 docker compose up --build -d
 docker compose exec api alembic upgrade head
 ```
 
-A API estará disponível em `http://localhost:8000`.
+- **Painel Web (React):** `http://localhost:5173`
+- **API REST:** `http://localhost:8000`
 
 Para carregar dados de exemplo:
 
@@ -74,5 +75,7 @@ Os testes também rodam automaticamente no GitHub Actions a cada push.
 
 ```
 alembic/     migrations do banco
-app/         código da aplicação (models, schemas, routers)
+app/         código da API (models, schemas, crud, routers)
+frontend/    interface web interativa (React + Vite)
 tests/       testes automatizados
+```
