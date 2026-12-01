@@ -2,12 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Product,Category,Movement, MovementType
 from ..schemas import MovementCreate, MovementResponse
-from ..exceptions import *
-
-from decimal import Decimal
-
+from ..exceptions import (
+    InsufficientStockError,
+    MovementNotFoundError,
+    ProductInactiveError,
+    ProductNotFoundError,
+)
 from .. import crud
 
 router = APIRouter(
@@ -72,6 +73,9 @@ def delete_movement(
     except InsufficientStockError:
         raise HTTPException(status_code=409,
         detail="Cannot delete: stock would become negative")
+    except ProductInactiveError:
+        raise HTTPException(status_code=409,
+                            detail="Product is inactive")
     except ProductNotFoundError:
         raise HTTPException(status_code = 404, 
                             detail="Product not found") 

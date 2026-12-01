@@ -12,7 +12,12 @@ if not TEST_DATABASE_URL:
 
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
+from fastapi.testclient import TestClient
+
 from app.database import Base, engine
+from app.main import app
+
+client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
@@ -23,11 +28,8 @@ def setup_test_database():
     yield
 
 
-
 @pytest.fixture
 def category_id():
-    from tests.test_products import client
-
     response = client.post(
         "/categories",
         json={

@@ -2,11 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Product,Category
 from ..schemas import ProductCreate, ProductResponse, ProductUpdate
-
 from ..exceptions import ProductNotFoundError, CategoryNotFoundError
-
 from .. import crud
 
 

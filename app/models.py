@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import enum
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class MovementType(str, enum.Enum):
@@ -56,10 +56,10 @@ class Movement(Base):
     quantity: Mapped[int] = mapped_column(nullable=False)
     
     date: Mapped[datetime] = mapped_column(
-    DateTime,
-    default=datetime.utcnow,
-    nullable=False
-)
+        DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        nullable=False,
+    )
     product: Mapped["Product"] = relationship(back_populates="movements")
         
 

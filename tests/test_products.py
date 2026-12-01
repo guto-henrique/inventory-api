@@ -295,3 +295,66 @@ def test_update_product_cannot_change_stock(category_id):
     assert r.status_code == 422
 
     assert client.get(f"/products/{pid}").json()["stock_quantity"] == 10
+
+
+def test_update_and_delete_inactive_product_returns_404(category_id):
+    pid = client.post(
+        "/products",
+        json={
+            "name": "Produto Inativo",
+            "price": 50,
+            "stock_quantity": 10,
+            "category_id": category_id,
+        },
+    ).json()["id"]
+
+    assert client.delete(f"/products/{pid}").status_code == 204
+
+    update_response = client.put(
+        f"/products/{pid}",
+        json={
+            "name": "Tentativa Edição",
+            "price": 60,
+            "category_id": category_id,
+        },
+    )
+    assert update_response.status_code == 404
+
+    second_delete_response = client.delete(f"/products/{pid}")
+    assert second_delete_response.status_code == 404
+
+
+def test_delete_movement_of_inactive_product_returns_409(category_id):
+    pid = client.post(
+        "/products",
+        json={
+            "name": "Produto Movimento Inativo",
+            "price": 50,
+            "stock_quantity": 10,
+            "category_id": category_id,
+        },
+    ).json()["id"]
+
+    mid = client.post(
+        "/movements/",
+        json={"product_id": pid, "type": "IN", "quantity": 5},
+    ).json()["id"]
+
+    assert client.delete(f"/products/{pid}").status_code == 204
+    assert client.delete(f"/movements/{mid}").status_code == 409
+
+
+def test_name_max_length_validation(category_id):
+    cat_response = client.post("/categories", json={"name": "C" * 51})
+    assert cat_response.status_code == 422
+
+    prod_response = client.post(
+        "/products",
+        json={
+            "name": "P" * 101,
+            "price": 10,
+            "stock_quantity": 1,
+            "category_id": category_id,
+        },
+    )
+    assert prod_response.status_code == 422
