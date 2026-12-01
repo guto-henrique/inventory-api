@@ -16,7 +16,7 @@ Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, Pytest e Docker.
 git clone https://github.com/guto-henrique/inventory-api.git
 cd inventory-api
 
-cp .env.example .env
+cp env.example .env
 
 docker compose up --build -d
 docker compose exec api alembic upgrade head
